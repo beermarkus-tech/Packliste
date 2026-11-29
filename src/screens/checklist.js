@@ -5,6 +5,7 @@ import { getCurrentItem } from '../lib/store.js';
 import { watchCatalog } from '../data/catalog.js';
 import { watchBuckets } from '../data/buckets.js';
 import { updateTripItems } from '../data/trips.js';
+import { weatherStripHtml } from '../components/weatherStrip.js';
 
 Alpine.data('checklist', () => ({
   currentItem: getCurrentItem(),
@@ -255,6 +256,8 @@ export function renderChecklist(container) {
           <button class="btn-secondary header-action-mobile-only" @click="unpackAll()">Unpack all</button>
         </div>
       </div>
+
+      ${weatherStripHtml()}
 
       <div class="bucket-tabs">
         <template x-for="bucket in displayBuckets" :key="bucket.id">

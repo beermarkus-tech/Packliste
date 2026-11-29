@@ -7,6 +7,9 @@ import { renderHome } from './screens/home.js';
 import { renderPrep } from './screens/prep.js';
 import { renderChecklist } from './screens/checklist.js';
 import { renderSettings } from './screens/settings.js';
+import { tripDetailsModalHtml } from './components/tripDetails.js';
+import './components/weatherStrip.js';
+import { pruneWeatherCache } from './lib/weather.js';
 
 const TABS = [
   { path: 'home', icon: '🏠', label: 'Home', render: renderHome },
@@ -16,6 +19,7 @@ const TABS = [
 ];
 
 TABS.forEach((tab) => registerRoute(tab.path, tab.render));
+pruneWeatherCache();
 
 window.Alpine = Alpine;
 Alpine.start();
@@ -36,6 +40,7 @@ function renderAppShell() {
       ).join('')}
     </nav>
     <main class="app-main"></main>
+    ${tripDetailsModalHtml()}
   `;
 
   const main = app.querySelector('.app-main');

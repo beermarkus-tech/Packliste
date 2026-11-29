@@ -35,6 +35,16 @@ Pushes build and publish automatically to GitHub Pages via `.github/workflows/de
 
 The workflow currently also deploys on push to the `claude/pwa-development-plan-xvo855` dev branch (in addition to `main`) so the app is installable during development before the first merge — remove that branch from the trigger once merged.
 
+## Weather
+
+Trips can have a destination and start/end dates (long-press a trip on Home → *Destination & dates*, or tap the strip at the top of Prep/Checklist). Weather comes from [Open-Meteo](https://open-meteo.com) — free, no API key, called directly from the browser (`src/lib/weather.js`):
+
+- days within the 16-day forecast window use the forecast;
+- days further out show "typical" weather: the same calendar days averaged over the last three years (historical archive);
+- results are cached in localStorage (3 h for forecasts, 7 days for typical), and the last result is shown, marked offline, when there's no connection.
+
+°C/°F is a per-device setting in Settings.
+
 ## Firebase setup
 
 This app reuses the existing **exercise-tracker** Firebase project, registered as its own Web app within that project, with its own Firestore database named `packliste` (kept separate from the project's default database). Config lives in `src/lib/firebase.js` — Firebase web config values aren't secret, so they're committed directly rather than injected at build time.

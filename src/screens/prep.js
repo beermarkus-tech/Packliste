@@ -12,6 +12,7 @@ import {
   updateLocalCatalogItem,
   deleteLocalCatalogItem,
 } from '../data/trips.js';
+import { weatherStripHtml } from '../components/weatherStrip.js';
 
 function findEntry(items, itemId) {
   return items.find((entry) => entry.itemId === itemId);
@@ -521,6 +522,8 @@ export function renderPrep(container) {
           <button class="btn-secondary" x-show="isTripFromDatabase" @click="updateDatabaseFromTrip()">Update database from this trip</button>
         </div>
       </div>
+
+      ${currentItem.type === 'trip' ? weatherStripHtml() : ''}
 
       <div class="category-filter-row">
         <button

@@ -811,3 +811,218 @@ body {
     display: none;
   }
 }
+
+/* --- Trip cards (Home) --- */
+
+.trip-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.trip-card-weather {
+  flex: 0 0 auto;
+  margin-left: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Weather strip (Prep / Checklist) --- */
+
+.weather-strip-wrap {
+  margin-bottom: 16px;
+}
+
+.weather-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: var(--touch-target);
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.weather-strip-empty {
+  justify-content: center;
+  border-style: dashed;
+  color: var(--color-text-secondary);
+}
+
+.weather-strip-place {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  max-width: 40%;
+}
+
+.weather-strip-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weather-strip-days {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.weather-strip-days::-webkit-scrollbar {
+  display: none;
+}
+
+.weather-day {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.weather-day-icon {
+  font-size: 18px;
+}
+
+.weather-day-temp {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-day-typical {
+  opacity: 0.55;
+}
+
+.weather-tag {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border: 1px dashed var(--color-border);
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* --- Weather details sheet --- */
+
+.weather-sheet {
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.weather-sheet p {
+  margin: 0;
+}
+
+.weather-day-list {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+
+.weather-day-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas:
+    "date icon range"
+    "meta meta meta";
+  align-items: center;
+  column-gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.weather-day-date { grid-area: date; display: flex; align-items: center; gap: 6px; }
+.weather-day-row .weather-day-icon { grid-area: icon; font-size: 22px; }
+.weather-day-range { grid-area: range; display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
+.weather-day-meta { grid-area: meta; display: flex; gap: 12px; }
+
+/* --- Destination & dates sheet --- */
+
+.trip-details-sheet {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.trip-details-sheet > p {
+  margin: -8px 0 4px;
+}
+
+.field-label {
+  display: block;
+  margin: 4px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.destination-picked {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--touch-target);
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+}
+
+.modal-sheet button.link-btn {
+  width: auto;
+  min-height: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.place-results {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.place-results button {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6px 12px;
+}
+
+.date-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.date-fields .text-input {
+  min-width: 0;
+}
+
+.segmented {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}

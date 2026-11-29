@@ -46,8 +46,20 @@ export async function createTrip({
   sourceTemplateId = null,
   items = [],
   localCatalog = [],
+  destination = null,
+  startDate = null,
+  endDate = null,
 }) {
-  const ref = await addDoc(tripsRef, { name, date, sourceTemplateId, items, localCatalog });
+  const ref = await addDoc(tripsRef, {
+    name,
+    date,
+    sourceTemplateId,
+    items,
+    localCatalog,
+    destination,
+    startDate,
+    endDate,
+  });
   return ref.id;
 }
 
@@ -100,6 +112,8 @@ export async function createTripFromTrip(sourceTripId, { name, date } = {}) {
       checked: {},
     })),
     localCatalog: (original.localCatalog || []).map((item) => ({ ...item })),
+    // same place is a likely default for a repeat trip; dates are new
+    destination: original.destination || null,
   });
 }
 
@@ -116,11 +130,24 @@ export async function duplicateTrip(id, { name } = {}) {
       checked: { ...item.checked },
     })),
     localCatalog: (original.localCatalog || []).map((item) => ({ ...item })),
+    destination: original.destination || null,
+    startDate: original.startDate || null,
+    endDate: original.endDate || null,
   });
 }
 
 export async function renameTrip(id, name) {
   await updateDoc(doc(db, 'trips', id), { name });
+}
+
+// destination: { name, region, country, lat, lon } | null
+// startDate / endDate: 'YYYY-MM-DD' | null
+export async function updateTripDetails(id, { destination, startDate, endDate }) {
+  await updateDoc(doc(db, 'trips', id), {
+    destination: destination || null,
+    startDate: startDate || null,
+    endDate: endDate || startDate || null,
+  });
 }
 
 export async function deleteTrip(id) {

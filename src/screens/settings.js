@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import { watchBuckets, createBucket, renameBucket, deleteBucket, setLastMinuteBucket } from '../data/buckets.js';
 import { signOutUser } from '../lib/auth.js';
+import { getTempUnit, setTempUnit } from '../lib/weather.js';
 
 const LONG_PRESS_MS = 500;
 const BUILD_LABEL = `#${import.meta.env.VITE_BUILD_NUMBER || 'dev'}m`;
@@ -12,6 +13,7 @@ Alpine.data('settings', () => ({
   newBucketIcon: '🧳',
   newBucketName: '',
   pressTimer: null,
+  tempUnit: getTempUnit(),
 
   init() {
     this._unsubBuckets = watchBuckets((list) => {
@@ -93,6 +95,11 @@ Alpine.data('settings', () => ({
     }
   },
 
+  setUnit(unit) {
+    this.tempUnit = unit;
+    setTempUnit(unit);
+  },
+
   signOut() {
     if (!confirm('Sign out?')) return;
     signOutUser();
@@ -124,6 +131,15 @@ export function renderSettings(container) {
           </template>
         </ul>
         <p class="card-sub" x-show="buckets.length > 0">Long-press a bucket to rename it, delete it, or mark it as your last-minute list.</p>
+      </section>
+
+      <section class="settings-section">
+        <h3>Weather</h3>
+        <div class="segmented">
+          <button class="filter-chip" :class="tempUnit === 'C' ? 'filter-chip-active' : ''" @click="setUnit('C')">°C · km/h</button>
+          <button class="filter-chip" :class="tempUnit === 'F' ? 'filter-chip-active' : ''" @click="setUnit('F')">°F · mph</button>
+        </div>
+        <p class="card-sub">Forecasts from Open-Meteo. Long-press a trip on Home to set its destination and dates.</p>
       </section>
 
       <section class="settings-section">

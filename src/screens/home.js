@@ -11,12 +11,14 @@ import {
   renameTrip,
   deleteTrip,
 } from '../data/trips.js';
+import { getTripWeather, summarize, formatDateRange } from '../lib/weather.js';
 
 const LONG_PRESS_MS = 500;
 
 Alpine.data('home', () => ({
   database: null,
   trips: [],
+  weatherByTrip: {}, // tripId -> { icon, min, max, typical } | null
   actionSheet: null, // { item }
   creating: false,
   pressTimer: null,
@@ -27,12 +29,41 @@ Alpine.data('home', () => ({
     });
     this._unsubTrips = watchTrips((list) => {
       this.trips = list;
+      list.forEach((trip) => this.loadWeather(trip));
     });
   },
 
   destroy() {
     this._unsubDatabase?.();
     this._unsubTrips?.();
+  },
+
+  // Cached in localStorage by lib/weather.js, so re-running this on every
+  // trips snapshot is cheap — only the first call per trip hits the network.
+  async loadWeather(trip) {
+    if (!trip.destination) {
+      delete this.weatherByTrip[trip.id];
+      return;
+    }
+    try {
+      this.weatherByTrip[trip.id] = summarize(await getTripWeather(trip));
+    } catch {
+      this.weatherByTrip[trip.id] = null;
+    }
+  },
+
+  tripSubline(trip) {
+    const parts = [];
+    if (trip.destination?.name) parts.push(trip.destination.name);
+    if (trip.startDate) parts.push(formatDateRange(trip.startDate, trip.endDate));
+    else if (trip.date) parts.push(trip.date);
+    return parts.join(' · ');
+  },
+
+  weatherText(trip) {
+    const w = this.weatherByTrip[trip.id];
+    if (!w) return '';
+    return `${w.icon} ${w.min}–${w.max}°${w.typical ? ' (typical)' : ''}`;
   },
 
   startPress(item) {
@@ -75,6 +106,20 @@ Alpine.data('home', () => ({
     const { item } = this.actionSheet;
     this.closeActionSheet();
     this.openItem('trip', item.id, 'checklist');
+  },
+
+  doEditDetails() {
+    const { item } = this.actionSheet;
+    this.closeActionSheet();
+    Alpine.store('tripDetails').openFor(item);
+  },
+
+  // New trips land on Prep; the destination sheet opens on top of it so the
+  // weather strip has something to show straight away (skippable via Cancel).
+  afterCreate(id, name) {
+    this.closeCreating();
+    this.openItem('trip', id);
+    Alpine.store('tripDetails').openFor({ id, name });
   },
 
   async doDuplicate() {
@@ -123,8 +168,7 @@ Alpine.data('home', () => ({
     if (!name) return;
     try {
       const id = await createBlankTrip({ name });
-      this.closeCreating();
-      this.openItem('trip', id);
+      this.afterCreate(id, name);
     } catch (err) {
       alert(`Couldn't create trip: ${err.message}`);
     }
@@ -135,8 +179,7 @@ Alpine.data('home', () => ({
     if (!name) return;
     try {
       const id = await createTripFromDatabase({ name });
-      this.closeCreating();
-      this.openItem('trip', id);
+      this.afterCreate(id, name);
     } catch (err) {
       alert(`Couldn't create trip: ${err.message}`);
     }
@@ -147,8 +190,7 @@ Alpine.data('home', () => ({
     if (!name) return;
     try {
       const id = await createTripFromTrip(tripId, { name });
-      this.closeCreating();
-      this.openItem('trip', id);
+      this.afterCreate(id, name);
     } catch (err) {
       alert(`Couldn't create trip: ${err.message}`);
     }
@@ -183,8 +225,11 @@ export function renderHome(container) {
                   @touchstart="startPress(trip)" @touchend="cancelPress()" @touchmove="cancelPress()"
                   @mousedown="startPress(trip)" @mouseup="cancelPress()" @mouseleave="cancelPress()"
                   @contextmenu.prevent>
-                <span x-text="'✈️ ' + trip.name"></span>
-                <span class="card-sub" x-show="trip.date" x-text="trip.date"></span>
+                <span class="trip-card-main">
+                  <span x-text="'✈️ ' + trip.name"></span>
+                  <span class="card-sub" x-show="tripSubline(trip)" x-text="tripSubline(trip)"></span>
+                </span>
+                <span class="trip-card-weather" x-show="weatherText(trip)" x-text="weatherText(trip)"></span>
               </li>
             </template>
           </ul>
@@ -195,6 +240,7 @@ export function renderHome(container) {
         <div class="modal-sheet" x-show="actionSheet">
           <h3 x-text="actionSheet?.item?.name"></h3>
           <button @click="doOpen()">Open</button>
+          <button @click="doEditDetails()">Destination &amp; dates</button>
           <button @click="doDuplicate()">Duplicate</button>
           <button @click="doRename()">Rename</button>
           <button class="danger" @click="doDelete()">Delete</button>
